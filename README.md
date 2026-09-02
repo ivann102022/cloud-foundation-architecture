@@ -71,3 +71,7 @@ Publication is incremental because existing engineering work must be selected, s
 ## Who this is for
 
 Written for **senior cloud, platform, security and infrastructure practitioners** interested in the architectural reasoning behind Cloud Foundation: how responsibilities are classified, where their boundaries are drawn, how they compose, and how the model is interpreted across AWS, Azure and GCP.
+
+## License
+
+[Apache License 2.0](LICENSE). Copyright © 2026 Ismael Cruz.
