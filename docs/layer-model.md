@@ -14,7 +14,7 @@ Cloud Governance spans a broad concern space across the cloud estate and the org
 
 **Against that broader context, this model adopts a technical-capability lens for reasoning about cloud architecture.** It reasons about the technical capabilities through which a cloud estate is established, structured, connected, protected and enabled for consumption. The two spaces intersect strongly: Cloud Governance intent frequently materialises through technical capabilities — a central log aggregator materialises audit-log-retention intent; a shared KMS ring materialises encryption-at-rest intent; a Service Control Policy enforces a region restriction. They are not identical: many technical capabilities exist because architectural or operational necessity requires them independently of any governance decision — DNS resolution, transit connectivity, workforce federation, Shared VPC / vWAN / TGW / peering fabric, cryptographic capabilities, hierarchy structure itself. A single capability may serve both roles simultaneously. Classification is per responsibility-bearing binding (see `composition.md` principle 1).
 
-**G is not Cloud Governance.** G is the specific transversal plane of *enforceable Guardrails* — policy-as-code and authorization-constraint primitives attached to hierarchy scopes. These Guardrails are one of the technical mechanisms through which Cloud Governance intent can be materialised; they are not Cloud Governance itself. Broader governance responsibilities that remain organisational (executive sponsorship, RACI, portfolio decisions, benefits management, risk-appetite framing, audits) are not annexed into G or into any Layer.
+**G is not Cloud Governance.** G is the specific transversal plane of *enforceable Guardrails* — controls that bound the permitted states, actions, configurations and behaviours around the architectural responsibilities of L0–L4. These Guardrails are one of the technical mechanisms through which Cloud Governance intent can be materialised; they are not Cloud Governance itself. Broader governance responsibilities that remain organisational (executive sponsorship, RACI, portfolio decisions, benefits management, risk-appetite framing, audits) are not annexed into G or into any Layer.
 
 **Positioning against the three CSPs.** AWS, Microsoft Azure and Google Cloud do not articulate Cloud Governance in identical terms. AWS's Cloud Adoption Framework draws a distinction between business-oriented and technical-oriented perspectives that closely aligns with the technical-capability lens adopted here. Azure frames Cloud Governance principally as a continuous process — build team → assess risks → document policies → enforce → monitor — with its own dedicated methodology. Google distributes Cloud Governance concerns across the pillars of its Cloud Architecture Framework and specific product surfaces (FinOps for cost, CloudOps for operations, the Security pillar for compliance and risk), without publishing a directly comparable methodology. Those framings are preserved in the CSP views rather than normalised into any single CSP's structure.
 
@@ -57,7 +57,7 @@ Three axioms govern this model:
 
 2. **Placement follows ownership and lifecycle, not product name or physical location.** The same product (WAF, load balancer, KMS) may belong to different layers depending on who operates it and how it evolves. A centrally-operated WAF is Foundation; a workload-managed WAF is not. Classification depends on responsibility, not on technology.
 
-3. **Guardrails are cross-cutting and are classified by the control they impose, not by the layer or scope where the enforcement mechanism attaches.** Guardrails apply to multiple layers by design and evolve continuously (from foundational guardrails at day 1 to refined constraints as the system matures). They are represented as a transversal plane (G), not as a numbered layer. Identity, observability, FinOps and other cross-cutting concerns are transversal without belonging to G; they are classified by responsibility per axiom 2. G is specifically the plane of enforceable Guardrails (restrictions and policy enforcement); the broader Cloud Governance discipline is addressed in the *Cloud Governance and the technical-capability lens* section above.
+3. **Guardrails are cross-cutting and are classified by the control they impose, not by the layer or scope where the enforcement mechanism attaches.** Guardrails apply to multiple layers by design and evolve continuously (from foundational guardrails at day 1 to refined constraints as the system matures). They are represented as a transversal plane (G), not as a numbered layer. Identity, observability, FinOps and other cross-cutting concerns are transversal without belonging to G; they are classified by responsibility per axiom 2. G is specifically the plane of enforceable Guardrails — controls that bound the permitted state, action, configuration and behaviour space around a Layer's responsibility rather than implementing that responsibility itself; the broader Cloud Governance discipline is addressed in the *Cloud Governance and the technical-capability lens* section above.
 
 ---
 
@@ -73,7 +73,7 @@ The model partitions responsibilities at the scale of the whole cloud estate.
 
 - **L0 = Estate Management Plane.** The administrative structure that organises, segments, delegates and contains the estate: hierarchy (Organization/Tenant/root · Management Group/OU/Folder · Account/Subscription/Project), ownership and lifecycle of those administrative units, inheritance, delegation, administrative attachment points for IAM/RBAC/Policy, vending, administrative blast radius.
 - **L1–L4 = Workload Plane.** The estate-scale architectural space in which L1–L4 responsibilities materialise inside the estate: shared Foundation capabilities (L1), network and security foundation (L2), consumer-specific enablement (L3), workload platforms and services (L4). *Workload Plane* describes this architectural space and does not imply workload ownership; ownership, lifecycle and responsibility remain classification signals evaluated per binding. It is broader than "data plane" as used in CSP documentation, and it sits at Scale A — a different scale of analysis from the service-internal management/control/data planes covered under Scale B below.
-- **G cuts transversally** across the Workload Plane and enforces at Estate Management Plane attachment points.
+- **G cuts transversally** across L0–L4. Its principal attachment surface is the Estate Management Plane hierarchy, from which broad inherited Guardrails apply across the estate; other attachment points are legitimate when the responsibility-bearing binding is an enforceable Guardrail.
 
 **The container is dual by design.** An Account, Subscription or Project simultaneously functions as an administrative unit of the Estate Management Plane (placed in the hierarchy, holding inheritance, receiving vending) and as the container within which L1–L4 responsibilities materialise. This dual role is the normal case: classification is per responsibility-bearing binding (see `composition.md` principle 1), not per object.
 
@@ -299,17 +299,28 @@ Concrete elements:
 
 ## G — Guardrails (cross-cutting plane)
 
-G is the plane of **enforceable Guardrails** — policy-as-code and authorization-constraint primitives attached to hierarchy scopes that enforce architectural intent across L0–L4. It is a plane, not a numbered layer, because its scope crosses every layer.
+G is the transversal plane of **enforceable Guardrails** — controls that bound the permitted states, actions, configurations and behaviours around the architectural responsibilities of L0–L4. It is a plane, not a numbered layer, because its scope crosses every layer.
 
-**L1 publishes capabilities; G constrains behaviour.** More precisely: **G governs capabilities; it does not own the capabilities it governs.** This paired formulation is the distinction between G and the layers, and it keeps "baseline" (L1 security or operational baseline capability) semantically separate from "foundational guardrails" (G enforceable constraint) even when both are established at day 1:
+**A Layer defines and materialises its architectural responsibility; G bounds the permitted possibility space around that responsibility.** Equivalently: **G constrains capabilities; it does not own the capabilities it constrains.** This paired formulation is the distinction between G and the layers, and it keeps "baseline" (L1 security or operational baseline capability) semantically separate from "foundational guardrails" (G enforceable constraint) even when both are established at day 1:
 
-- L1 provides a log sink; G enforces a policy that mandates audit logs be shipped to it.
-- L1 provides KMS; G enforces encryption-with-CMEK where regulation requires it.
-- L1 provides identity capabilities; G blocks certain authentication mechanisms at the org level.
-- L2 provides the network fabric; G forbids public IPs on resources classified as internal.
-- L4 provides Kubernetes; G enforces mandatory tags on all workload resources and prohibits certain container images at the account/project scope.
+- L1 provides a log sink; G forbids workload configurations that would divert, disable or drop the mandated audit path.
+- L1 provides KMS; G rules out resource states that would leave regulated data unencrypted or its key material outside CMEK.
+- L1 provides identity capabilities; G bars authentication mechanisms Foundation has ruled out at the org level.
+- L2 provides the network fabric — topology, routing, segmentation, inspection points, ingress/egress architecture; G prohibits network states that would bypass the authorised architecture, such as workload-created direct Internet paths, public IPs on resources classified as internal, or deletion of mandatory Foundation-owned enforcement infrastructure.
+- L4 provides Kubernetes and other workload platforms; G bounds platform states Foundation has ruled out — for example prohibiting public cluster creation at defined scopes, or preventing removal of mandatory Foundation-owned security properties from managed platforms.
 
-Ownership of the capability stays with the layer that provides it; G enforces its use.
+Ownership of the capability stays with the layer that provides it; G bounds what may be done to it or around it. **Security inside a Layer does not become G merely because it restricts something** — an internal firewall rule, a routing decision, an admission policy or an IAM restriction may be part of the Layer's own architecture; whether it is also G is decided by the responsibility-bearing binding.
+
+### Qualification — when a control is G
+
+A binding classifies as G when all of the following hold:
+
+- there is an architectural or security property Foundation intends to preserve within a defined scope;
+- the control technically bounds a permitted state, action, configuration or behaviour;
+- the constraint operates *around* a Layer's responsibility rather than being the internal implementation of that responsibility;
+- classification follows the responsibility-bearing binding, not the product or mechanism family (per axiom 2 and `composition.md` principles 2 and 4).
+
+**Diagnostic separator.** A useful practical test for the third condition is the effect of removing the control: deleting a route table typically stops the L2 architecture from functioning, while deleting a Guardrail that forbids workload-created direct Internet routes leaves L2 functioning but re-opens configurations Foundation had bounded out. This is a strong indicator, not a formal necessary condition — some enforcement mechanisms are sufficiently integrated with the Layer they bound that removal can also disturb functioning. Neither preventive, detective nor corrective mechanism is automatically G, and none is automatically excluded; the binding decides.
 
 ```
                     ═══════════ G — GUARDRAILS ═══════════
@@ -333,7 +344,7 @@ Both cross-cutting:
 
 ### Discipline — Guardrails apply per scope
 
-Guardrails attach to organisation / OU / folder / MG / account / project / subscription. Application-specific constraints belong in the application's ADR or `tfvars`, so the Guardrails catalogue stays auditable and scope-anchored.
+Guardrails attach at an explicit scope so their effect is bounded and inheritance is predictable. The principal materialisation family — and the one covering the great majority of estate-wide Guardrails — is hierarchical policy-as-code and authorization constraint attached at organisation / OU / folder / MG / account / project / subscription. Where a responsibility-bearing Guardrail binding legitimately attaches through another mechanism, its scope must remain equally explicit and its classification is unchanged. Application-specific constraints belong in the application's ADR or `tfvars`, so the Guardrails catalogue stays auditable and scope-anchored.
 
 ### Cross-cloud vocabulary (verifiable facts)
 

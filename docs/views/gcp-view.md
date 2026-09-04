@@ -232,16 +232,16 @@ Google's governance-mechanism doctrine separates two purposes explicitly: *"IAM 
 
 The Enterprise Foundations Blueprint uses "governance" instrumentally, notably as a foundation property: *"A well-designed foundation enables consistent governance, security controls, scale, visibility, and access to shared services"* ([Enterprise Foundations Blueprint](https://docs.cloud.google.com/architecture/security-foundations)) — governance is one of five properties the foundation enables, not a Google-owned methodology.
 
-**G in this view** names specifically the **enforceable Guardrails** materialised in GCP: Organization Policy Service (managed + custom constraints), Foundation-owned IAM deny policies, Principal Access Boundary policies when Foundation-owned, and equivalent policy-as-code primitives attached at organisation / folder / project scope. The broader Cloud Governance discipline in Google's published corpus is thin on the organisational side (Compliance officers and risk managers appear only as audience of the Security pillar principle); the model preserves that asymmetry rather than inventing an organisational governance taxonomy for Google.
+**G in this view** names the **enforceable Guardrails** that bound the permitted state, action, configuration and behaviour space around L0–L4 responsibilities in GCP. Their principal materialisation family in GCP is hierarchy-attached policy-as-code and authorization constraint at organisation / folder / project scope: Organization Policy Service (managed + custom constraints), Foundation-owned IAM deny policies, and Principal Access Boundary policies when Foundation-owned. Other GCP mechanisms qualify as G under the same discipline whenever the responsibility-bearing binding is an enforceable Guardrail (for example VPC-SC access policy at organisation scope, when the binding bounds cross-perimeter API access Foundation has ruled out). The broader Cloud Governance discipline in Google's published corpus is thin on the organisational side (Compliance officers and risk managers appear only as audience of the Security pillar principle); the model preserves that asymmetry rather than inventing an organisational governance taxonomy for Google.
 
 ### G primitives in GCP
 
-**Organization Policy Service** as the primary G primitive:
+**Organization Policy Service** as the principal G materialisation in GCP:
 
 - Applies to Organization, Folders, Projects, or specific resources via constraints.
 - Inherits through the hierarchy by default; can be overridden at lower scopes.
 - **Managed constraints** (Google-defined), **custom constraints** (customer-defined for specific resource properties), and legacy boolean/list constraints.
-- Google explicitly separates Organization Policy ("what resources can do") from IAM ("who can take actions"). This supports the model's distinction between G (governance controls) and cloud authorization (which is not G — see Identity section).
+- Google explicitly separates Organization Policy ("what resources can do") from IAM ("who can take actions"). This supports the model's distinction between G (enforceable Guardrails) and cloud authorization (which is not G — see Identity section).
 
 **IAM deny policies** — **no fixed layer**:
 
@@ -258,6 +258,10 @@ The Enterprise Foundations Blueprint uses "governance" instrumentally, notably a
 - **Foundation-owned PAB policies** enforcing enterprise-wide principal/resource boundaries (e.g., preventing corporate identities from accessing resources outside the organisation) → **G**.
 - **Workload-owned PAB policies** constraining workload principals within the workload's own authorization envelope → **L4** (workload authorization constraint).
 - **The enforcement effect does not determine the architectural plane; the responsibility does**. IAM allow, IAM deny and PAB form the cloud authorization family; their layer follows the binding, not the primitive. This is the same discipline the Azure view captures for RBAC deny assignments and the AWS view captures for IAM permission boundaries.
+
+**VPC Service Controls — worked classification**:
+
+VPC-SC illustrates the per-binding rule on a single product family. The VPC-SC **access policy** attached at organisation scope by Foundation, bounding which cross-perimeter API access paths Foundation has ruled out across the estate, materialises a G binding with L0 attachment. A VPC-SC **service perimeter** is a resource-protection capability around an explicitly specified set of Google-managed service resources ([VPC-SC overview](https://docs.cloud.google.com/vpc-service-controls/docs/overview)); its classification follows the binding — a Foundation-owned perimeter protecting L1 shared services from cross-perimeter API access materialises an L1 security capability, and a workload-scoped perimeter around workload resources materialises the corresponding L4 binding. Ingress and egress rules configure a given perimeter and share its classification. Same mechanism family, different classification per binding.
 
 **Portfolio materialisation (WIP)**: `gcp-lz-guardrails` — cross-cutting policy-as-code for GCP. Materialises the G plane at the organisation and folder scopes with foundational + evolving guardrails.
 

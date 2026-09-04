@@ -228,11 +228,11 @@ The process is a five-step lifecycle:
 
 Step 1 is one-off; Steps 2–5 form a continuous cycle. The Landing Zone governance design area redirects methodology questions upward: *"For information about governance processes and tools, see Govern in the Cloud Adoption Framework for Azure"* — the platform landing zone *hosts and implements* the enforcement surface without being Cloud Governance itself.
 
-**G in this view** names specifically the technical enforcement surface materialised in Step 4: Azure Policy (deny/audit/deployIfNotExists/modify), Defender for Cloud initiatives, Foundation-owned RBAC restrictions expressing governance intent, and Conditional Access when scoped as enterprise-wide access enforcement. **The broader Cloud Governance discipline in Azure includes the four steps that surround enforcement** — dedicated cloud governance team, executive sponsorship, RACI, risk register, policy authoring, training, internal and external audits — and those remain outside G. Azure supports the model's broader-Governance vs G separation with a process-first framing that is distinct from AWS's structural business-vs-technical partition; both framings coexist in this book and neither is reinterpreted through the other.
+**G in this view** names the **enforceable Guardrails** that bound the permitted state, action, configuration and behaviour space around L0–L4 responsibilities in Azure. Their principal materialisation family aligns with Step 4's technical enforcement surface: Azure Policy assignments (a family of effects — deny, deployIfNotExists, modify, audit), Defender for Cloud initiatives, Foundation-owned RBAC restrictions, and Conditional Access when scoped as enterprise-wide access enforcement — in each case when the responsibility-bearing binding is an enforceable Guardrail bounding a state Foundation has ruled out, not by the presence of the product itself. Among Azure Policy effects, only those that technically bound permitted states materialise G; audit-only assignments that surface findings without bounding state are L1 observability within the shared security/observability baseline. **The broader Cloud Governance discipline in Azure includes the four steps that surround enforcement** — dedicated cloud governance team, executive sponsorship, RACI, risk register, policy authoring, training, internal and external audits — and those remain outside G. Azure supports the model's broader-Governance vs G separation with a process-first framing that is distinct from AWS's structural business-vs-technical partition; both framings coexist in this book and neither is reinterpreted through the other.
 
 ### G primitives in Azure
 
-**Azure Policy** as the primary G primitive:
+**Azure Policy** as the principal G materialisation in Azure:
 
 - Applies to Management Groups, subscriptions, resource groups, or specific resources.
 - Inherits downward through the hierarchy.
@@ -240,17 +240,17 @@ Step 1 is one-off; Steps 2–5 form a continuous cycle. The Landing Zone governa
 - Initiatives (policy sets) group multiple policies for coherent compliance domains (regulatory frameworks, security baselines).
 - **Azure Policy is more expressive than AWS SCPs** (which operate as organization-level permission ceilings and do not grant permissions) or GCP Organization Policy (constraints without auto-remediation). Same G responsibility, richer materialisation.
 
-**Azure RBAC as authorization, NOT as G**:
+**Azure RBAC — authorization primitive family, classified per binding**:
 
-- RBAC is cloud authorization (its family includes both grant semantics via role assignments and restrict semantics via system-managed deny assignments); Azure Policy is governance (organisational policy over the environment). Both are distinct architectural responsibilities. Restrictive effect alone does not make a mechanism G.
+- RBAC is cloud authorization (its family includes both grant semantics via role assignments and restrict semantics via system-managed deny assignments); Azure Policy is the principal materialisation family for enforceable Guardrails in Azure. Both are distinct architectural responsibilities. Restrictive effect alone does not make a mechanism G.
 - RBAC placement follows the same discipline as IAM allow in GCP: no fixed layer, classified by scope + ownership + lifecycle.
 - Note: Azure RBAC deny assignments exist as a system-managed mechanism (not user-created today). They are part of RBAC's cloud authorization family, not a separate governance plane; user-facing governance intent in Azure is materialised primarily through Azure Policy.
 - **Enforcement effect ≠ architectural plane**: some mechanisms grant, some restrict, some audit, some remediate. Classification is by responsibility, not by whether the mechanism allows or blocks. Governance intent may be materialised through dedicated governance primitives (Azure Policy) or, where appropriate, through cloud-authorization primitives.
 
 **Microsoft Defender for Cloud initiatives**:
 
-- Recommendations and controls layered on top of Azure Policy — G-driven security posture enforcement.
-- Regulatory compliance packs (ISO 27001, NIST, PCI-DSS, etc.) map to Defender for Cloud + Azure Policy initiatives.
+- Defender initiatives are collections of Azure Policy assignments; classification is per binding. Assignments that use enforcing effects (deny, deployIfNotExists, modify) to bound permitted states materialise G. Recommendations and posture assessments that surface findings without bounding state are L1 observability within the shared security/observability baseline.
+- Regulatory compliance packs (ISO 27001, NIST, PCI-DSS, etc.) map to Defender for Cloud + Azure Policy initiatives; individual assignments inside a pack classify per binding.
 
 **Blueprints (legacy) and current alternatives**:
 
@@ -265,7 +265,7 @@ Step 1 is one-off; Steps 2–5 form a continuous cycle. The Landing Zone governa
 
 **Cross-layer orchestrator**: **Azure Landing Zone Accelerator (Enterprise-Scale)** materialises L0 setup (MG hierarchy + subscriptions) + G foundational (baseline policies + Defender initiatives) + partial L1 baselines (Log Analytics workspace, hybrid connectivity) in a single automated flow. This is orchestration across layers, not layer fusion.
 
-**Hierarchy shared mechanism note**: in Azure, Azure RBAC and Azure Policy assignments both attach at Management Group / subscription / resource group scopes. This does not collapse layers — the same hierarchy is used by different responsibilities. Per axiom 2, each responsibility is classified independently. RBAC = cloud authorization (no fixed layer); Azure Policy = G.
+**Hierarchy shared mechanism note**: in Azure, Azure RBAC and Azure Policy assignments both attach at Management Group / subscription / resource group scopes. This does not collapse layers — the same hierarchy is used by different responsibilities. Per axiom 2, each responsibility is classified independently. RBAC is a cloud authorization primitive family (no fixed layer); Azure Policy is the principal G materialisation family, and each assignment classifies per binding.
 
 ---
 

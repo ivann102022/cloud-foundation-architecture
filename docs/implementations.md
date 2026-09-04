@@ -61,7 +61,7 @@ This explains the granularity:
 
 - L0 — normally one organisation / administrative-foundation repository per CSP.
 - L1 — several repositories, because L1 contains several distinct capability families, but normally one baseline repository per capability × CSP. L1 grows **by capability family**, not by creating a different repository per case or project.
-- G — normally one guardrails evidence body per CSP that evolves operationally.
+- G — foundational and estate-wide Guardrails typically consolidate into one evidence body per CSP that evolves operationally; architecture-specific Guardrails that bound the permitted envelope around a specific L1 capability, L2 case, L3 pattern or L4 platform may instead be documented alongside the evidence whose architecture they protect. Classification remains G in both cases; each Guardrail has one authoritative specification and other evidence may reference it.
 
 ### L2 / L3 / L4 — case-based architectural evidence
 
@@ -181,7 +181,7 @@ L4 is an open evidence family within which additional materialisations may be in
 | AWS | `aws-lz-guardrails` | WIP |
 | Azure | `azure-lz-guardrails` | WIP |
 
-The G repositories materialise the cross-cutting G plane with foundational + evolving guardrails at the organisation and folder / OU / MG scopes. G-bootstrap material also lives inside each L0 repository for delivery convenience; the classification remains G in both cases. Operational evolution of G — new policies, controls, exceptions, refinements — extends the same evidence body per CSP rather than producing a new repository per change.
+The G repositories materialise the foundational and estate-wide Guardrails per CSP — those with organisation-wide ownership, single lifecycle and inherited applicability across the estate — at the organisation and folder / OU / MG scopes. G-bootstrap material also lives inside each L0 repository for delivery convenience; the classification remains G. Architecture-specific Guardrails that bound the permitted envelope around a particular L1 capability, L2 case, L3 pattern or L4 platform may instead be documented alongside the evidence whose architecture they protect; the classification is still G. Operational evolution of the estate-wide corpus extends the same per-CSP evidence body rather than producing a new repository per change; each Guardrail has a single authoritative specification, and other evidence may reference it.
 
 ### Shared modules (cross-layer)
 

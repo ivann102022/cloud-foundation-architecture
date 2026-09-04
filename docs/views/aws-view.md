@@ -247,7 +247,7 @@ The *Establishing Your Cloud Foundation on AWS* whitepaper is explicit about wha
 
 The Management & Governance Lens formalises the boundary as three layers: *"A control is a means of mitigating or detecting an issue that is a consequence of risk being realized, while guardrails are a technical implementation to meet those controls"* ([Controls and guardrails](https://docs.aws.amazon.com/wellarchitected/latest/management-and-governance-lens/controlsandguardrails.html)). Risk (Governance perspective output) → control (policy intention in plain language) → guardrail (technical implementation). AWS treats guardrails as the technical implementation tip, not as governance itself.
 
-**G in this view** names specifically the **enforceable Guardrails** materialised in AWS: SCPs, RCPs, Tag Policies, declarative policies, Config Rules acting as compliance detection, Foundation-owned permission boundaries and equivalent policy-as-code primitives attached at organisation / OU / account scope. Control Tower's own definition uses "guardrail" the same way: *"a control (sometimes called a guardrail)"* — a preventive, detective or proactive rule expressed in plain language ([Control Tower controls](https://docs.aws.amazon.com/controltower/latest/userguide/controls.html)). Broader Cloud Governance responsibilities in AWS (FinOps, application portfolio management, data governance stewardship, risk assessment, benefits management) remain outside G, structured by AWS CAF Governance perspective and its executive stakeholders.
+**G in this view** names the **enforceable Guardrails** that bound the permitted state, action, configuration and behaviour space around L0–L4 responsibilities in AWS. Their principal materialisation family in AWS — the one most closely aligned with AWS-native mechanisms — is hierarchy-attached policy-as-code and authorization constraint at organisation / OU / account scope: SCPs, RCPs, Tag Policies, declarative policies and Foundation-owned permission boundaries. Other AWS mechanisms qualify as G under the same discipline whenever the responsibility-bearing binding is an enforceable Guardrail (Firewall Manager policies enforcing an organisation-wide firewall baseline that workloads cannot circumvent; Config Rules paired with Foundation-owned automated remediation that returns configurations Foundation had ruled out to the permitted envelope). Control Tower's own definition uses "guardrail" the same way: *"a control (sometimes called a guardrail)"* — a preventive, detective or proactive rule expressed in plain language ([Control Tower controls](https://docs.aws.amazon.com/controltower/latest/userguide/controls.html)). Broader Cloud Governance responsibilities in AWS (FinOps, application portfolio management, data governance stewardship, risk assessment, benefits management) remain outside G, structured by AWS CAF Governance perspective and its executive stakeholders.
 
 ### G primitives in AWS
 
@@ -274,7 +274,7 @@ AWS Organizations distinguishes two policy disciplines:
 - **Authorization policies** — SCPs and RCPs (permission ceilings on principals and resources respectively).
 - **Declarative policies** — organisation-wide durable service configuration applied directly at the control plane of specific services (EC2, Backup, Security Hub, S3, and others), enforcing baseline configuration even as new resources, accounts or APIs are added. **Tag Policies also belong to this declarative family** according to current AWS Organizations classification.
 
-Declarative policies are a **distinct G mechanism**: they do not restrict authorization, they enforce persistent service configuration. This illustrates that **G is broader than "authorization guardrails"** — G is the plane of governance controls, which may constrain authorization or enforce durable service configuration or both.
+Declarative policies are a **distinct G mechanism**: they do not restrict authorization, they enforce persistent service configuration. This illustrates that **G is broader than "authorization guardrails"** — an enforceable Guardrail may bound authorization, durable service configuration, resource states, architectural configurations or other permitted states and behaviours.
 
 **G by classification**. Extends G's expressiveness beyond the SCP/RCP pattern.
 
@@ -283,13 +283,13 @@ Declarative policies are a **distinct G mechanism**: they do not restrict author
 **Tag Policies** (part of AWS Organizations declarative policy family):
 
 - Enforce tag key/value standards across the organisation. Attach at organisation root / OU / account.
-- **G by classification** (enforcement mechanism). Tag taxonomy design is a governance decision (also G), not L0.
+- **G by classification** (enforcement mechanism). The tag taxonomy that mandates the keys and values permitted across the estate is itself an enforceable Guardrail on resource state (also G), not L0.
 
 **AWS Config**:
 
 - **Split by function**:
   - **Config as recorder + aggregator** (multi-account, multi-region aggregator of configuration state) → L1 (observability baseline for configuration state).
-  - **Config Rules** are classified per binding under axiom 2 and principle 2. A Config Rule whose binding materialises Foundation governance intent (e.g., enforcing organisational policy about resource configuration) → G. A Config Rule whose binding is a shared security operational detection capability within the posture baseline → L1. Enforcement mode (preventive, detective, corrective) does not determine the plane.
+  - **Config Rules** are classified per binding under axiom 2 and principle 2. A Config Rule paired with Foundation-owned automated remediation that returns disallowed configurations to the permitted envelope → G (the binding bounds what may persist). A Config Rule that only records or reports configuration state, without bounding what may exist, is observability of configuration state within the posture baseline → L1. Enforcement mode (preventive, detective, corrective) does not determine the plane by itself; the responsibility-bearing binding does.
 - Same product, multiple bindings, classification per binding.
 
 **AWS Firewall Manager**:
@@ -299,18 +299,20 @@ Declarative policies are a **distinct G mechanism**: they do not restrict author
 
 **Control Tower controls** (formerly "guardrails" — terminology transition in AWS documentation):
 
-- Preventive (SCPs), detective (Config Rules), proactive (block on deployment) controls applied at OU scope.
-- Bundled at Landing Zone setup as foundational G; can be augmented over time.
-- **G by classification**.
+- Applied at OU scope; classification is per binding, not per Control Tower category.
+- **Preventive** controls materialise as SCPs that bound the permitted authorization envelope → G.
+- **Proactive** controls materialise as CloudFormation hooks that bound permitted resource states before deployment succeeds → G.
+- **Detective** controls materialise as Config Rules and follow the AWS Config classification above: paired with Foundation-owned automated remediation that returns disallowed configurations to the permitted envelope → G; audit-only → observability of configuration state (L1).
+- Bundled at Landing Zone setup as the foundational Guardrail catalogue; augmented over time as evolving Guardrails accrue.
 
 **AWS Backup Audit Manager**:
 
-- Enforces backup policy compliance across accounts.
-- **G by classification** (backup governance enforcement).
+- Evaluates backup activity across accounts against defined frameworks and generates audit reports on daily and on-demand cadence ([AWS Backup Audit Manager](https://docs.aws.amazon.com/aws-backup/latest/devguide/aws-backup-audit-manager.html)); it does not by itself bound permitted backup states or automatically remediate noncompliance.
+- **L1 by classification** (backup-compliance evaluation and reporting within the shared observability/audit baseline). An enforceable Guardrail on permitted backup states — for example an AWS Backup Organizations backup policy applied at OU scope, mandating minimum backup frequency and retention that workloads cannot circumvent — is classified G by the binding that bounds those states, not by Backup Audit Manager.
 
 **Foundational vs Evolving guardrails in AWS**:
 
-- **Foundational** (day 1 alongside Control Tower / Landing Zone Accelerator): default region restrictions, encryption defaults, mandatory CloudTrail organization trail, root user MFA enforcement, IAM Identity Center enrolment.
+- **Foundational** (day 1 alongside Control Tower / Landing Zone Accelerator): default region restrictions, encryption defaults, mandatory CloudTrail organization trail, root user MFA enforcement, mandatory IAM Identity Center enrolment for governed accounts.
 - **Evolving**: new SCPs / RCPs for new OUs, tag policies for new workload classes, Config Rules discovered during hardening reviews, Firewall Manager policies for new exposure patterns.
 
 **Cross-layer orchestrator**: **AWS Control Tower** materialises L0 setup (OU hierarchy + Account Factory) + G foundational controls + partial L1 baselines (Identity Center enrolment, CloudTrail organization trail, Log Archive account setup) in a single automated flow. This is orchestration across layers, not layer fusion — the layers remain distinct architectural responsibilities.
